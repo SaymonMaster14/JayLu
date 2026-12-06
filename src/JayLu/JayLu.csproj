@@ -9,7 +9,7 @@
     <AssemblyName>JayLu</AssemblyName>
     <RootNamespace>JayLu</RootNamespace>
     <ApplicationManifest>app.manifest</ApplicationManifest>
-    <Version>1.0.1</Version>
+    <Version>1.0.2</Version>
     <Authors>JayLu</Authors>
     <Product>JayLu</Product>
     <Description>Lançador de jogos de console no PC</Description>
