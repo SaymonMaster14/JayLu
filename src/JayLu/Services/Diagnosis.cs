@@ -22,6 +22,8 @@ public static class Diagnosis
 
         return code switch
         {
+            0xC0000135 => MissingDll(),
+            0xC000007B => BadImageFormat(),
             0x887A0005 => DeviceRemoved(profile),
             0x887E0003 => NoDevice(),
             0xC0000005 => AccessViolation(),
@@ -85,15 +87,38 @@ public static class Diagnosis
         },
         IsCrash: true);
 
+    static Problem MissingDll() => new(
+        "Falta uma DLL obrigatória no Windows ou na pasta do larp",
+        "O Windows não conseguiu iniciar o motor porque faltou uma biblioteca DLL (erro 0xC0000135).",
+        "Quase sempre é falta do Microsoft Visual C++ Redistributable 2015–2022 (x64) (VCRUNTIME140.dll / MSVCP140.dll) ou porque foi baixado só o executável/UPDATE.zip em vez do pacote FULL.zip do larp (ou o Windows Defender apagou alguma DLL).",
+        new[]
+        {
+            "Instale o Microsoft Visual C++ Redistributable 2015–2022 (x64): https://aka.ms/vs/17/release/vc_redist.x64.exe e reinicie o PC.",
+            "Baixe o pacote COMPLETO (...-FULL.zip, não UPDATE.zip nem Source code) do larp em https://github.com/gamingwithhomie/larp/releases/latest e extraia tudo para uma pasta fixa.",
+            "Confira no Histórico de proteção do Windows Defender se alguma DLL foi colocada em quarentena e adicione a pasta do larp nas Exclusões.",
+        },
+        IsCrash: true);
+
+    static Problem BadImageFormat() => new(
+        "DLL incompatível (32 bits vs 64 bits)",
+        "O Windows recusou carregar uma DLL com arquitetura errada (erro 0xC000007B).",
+        "Acontece quando está instalada apenas a versão x86 (32 bits) do Visual C++ Redistributable ou há DLL corrompida/trocada na pasta.",
+        new[]
+        {
+            "Instale o Microsoft Visual C++ Redistributable 2015–2022 (x64): https://aka.ms/vs/17/release/vc_redist.x64.exe e reinicie o PC.",
+            "Extraia novamente o pacote ...-FULL.zip do larp em uma pasta limpa e aponte ela na aba Ajustes.",
+        },
+        IsCrash: true);
+
     static Problem NoDevice() => new(
         "O Windows não deixou o jogo criar a placa",
         "O jogo pediu a placa de vídeo e o sistema recusou (0x887E0003).",
-        "Normalmente é a pasta de suporte do DirectX ausente ou corrompida na pasta do programa.",
+        "Normalmente é a pasta D3D12 (D3D12Core.dll) ausente ou corrompida porque faltou extrair o pacote FULL.zip do larp.",
         new[]
         {
             "Feche o JayLu.",
-            "Na pasta do programa, confira se existe a pasta D3D12 com D3D12Core.dll dentro de bin.",
-            "Se faltar, rode a atualização pelo JayLu, que baixa tudo de novo.",
+            "Baixe o pacote ...-FULL.zip completo do larp em https://github.com/gamingwithhomie/larp/releases/latest (NÃO o UPDATE.zip nem o Source code) e extraia tudo.",
+            "Confira se existe bin\\D3D12\\D3D12Core.dll na pasta do runtime e se o Windows Defender não a removeu.",
         },
         IsCrash: true);
 
@@ -148,11 +173,11 @@ public static class Diagnosis
     static Problem NoShaders() => new(
         "Faltam os shaders que o jogo usa",
         "A pasta de shaders prontos não foi encontrada.",
-        "O programa ficou sem a pasta bin\\shader-replace.",
+        "O runtime ficou sem a pasta bin\\shader-replace (normalmente por usar só o .exe/UPDATE.zip ou apontar a pasta errada).",
         new[]
         {
-            "Rode a atualização pelo JayLu (aba Atualização).",
-            "Se não resolver, confira se a pasta do programa está completa e não foi movida.",
+            "Baixe e extraia o pacote ...-FULL.zip completo do larp em https://github.com/gamingwithhomie/larp/releases/latest.",
+            "Na aba Ajustes, aponte a pasta raiz extraída do larp (onde fica a subpasta bin\\ com larp.exe, D3D12\\ e shader-replace\\).",
         },
         IsCrash: true);
 

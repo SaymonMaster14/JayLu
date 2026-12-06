@@ -142,15 +142,15 @@ public sealed class LaunchProfile
     {
         var list = new List<string>();
         if (string.IsNullOrWhiteSpace(RuntimeRoot))
-            list.Add("Nenhuma pasta de runtime escolhida.");
+            list.Add("Nenhuma pasta de runtime escolhida. Baixe e extraia o pacote ...-FULL.zip do larp e selecione a pasta extraída.");
         else if (!File.Exists(ExePath))
-            list.Add($"Falta o executável do motor (larp.exe ou jaylu.exe) em {BinPath} (ou em {RuntimeRoot}).");
+            list.Add($"Falta o executável do motor (larp.exe ou jaylu.exe) em {BinPath} (ou em {RuntimeRoot}). Baixe o ...-FULL.zip do larp (não o Source code nem o UPDATE.zip).");
         else
         {
             if (!Directory.Exists(Path.Combine(BinPath, "shader-replace")))
-                list.Add($"Falta a pasta shader-replace em {BinPath}: o motor de compatibilidade não inicia sem ela.");
+                list.Add($"Falta a pasta shader-replace em {BinPath}: baixe e extraia o pacote ...-FULL.zip completo do larp (não só o .exe ou UPDATE.zip).");
             if (!File.Exists(Path.Combine(BinPath, "D3D12", "D3D12Core.dll")))
-                list.Add($"Falta D3D12\\D3D12Core.dll em {BinPath}: sem ele o Windows não deixa criar a placa virtual.");
+                list.Add($"Falta D3D12\\D3D12Core.dll em {BinPath}: extraia o pacote ...-FULL.zip completo do larp e confira se o Windows Defender não bloqueou o arquivo.");
         }
 
         if (string.IsNullOrWhiteSpace(GameDir))

@@ -74,10 +74,14 @@ public sealed class LaunchBuilder
             ["LARP_CVV"] = p.RefuseHostDlls ? "1" : "0",
         };
 
-        if (Directory.Exists(Path.Combine(p.BinPath, "dlss")))
+        var hasDlss = Directory.Exists(Path.Combine(p.BinPath, "dlss"));
+        var hasFsr = Directory.Exists(Path.Combine(p.BinPath, "fsr"));
+        if (hasDlss)
             env["LARP_DLSS_PATH"] = Path.Combine(p.BinPath, "dlss");
-        else
-            notes.Add("Sem a pasta de upscaler: o perfil cai no upscaler do próprio jogo.");
+        if (hasFsr)
+            env["LARP_FSR_PATH"] = Path.Combine(p.BinPath, "fsr");
+        if (!hasDlss && !hasFsr)
+            notes.Add("Sem as pastas dlss/fsr do pacote FULL.zip do larp: o perfil cai no upscaler do próprio jogo.");
 
         if (p.RefreshHz is { } hz && p.DisplayMode == DisplayMode.Fullscreen)
             env["LARP_DISPLAY_REFRESH"] = hz.ToString();
