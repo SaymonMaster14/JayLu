@@ -58,8 +58,8 @@ public sealed class LaunchBuilder
             // Nome da camada no ambiente (o binário se chama jaylu.exe; as
             // variáveis mantêm o prefixo do projeto de origem).
             ["LARP_GAME_DIR"] = p.GameDir,
-            ["LARP_CACHE_DIR"] = Path.Combine(p.RuntimeRoot, "cache"),
-            ["LARP_DATA_DIR"] = Path.Combine(p.RuntimeRoot, "data"),
+            ["LARP_CACHE_DIR"] = Path.Combine(p.StorageRoot, "cache"),
+            ["LARP_DATA_DIR"] = Path.Combine(p.StorageRoot, "data"),
             ["LARP_SHADER_REPLACE"] = Path.Combine(p.BinPath, "shader-replace"),
             ["LARP_SDL_PATH"] = p.BinPath,
             ["LARP_DISPLAY_MODE"] = p.DisplayMode.ToString().ToLowerInvariant(),
@@ -87,7 +87,8 @@ public sealed class LaunchBuilder
 
         if (p.FrameGenUnlocker)
         {
-            if (Directory.Exists(Path.Combine(p.RuntimeRoot, "mfg")))
+            if (Directory.Exists(Path.Combine(p.StorageRoot, "mfg"))
+                || Directory.Exists(Path.Combine(p.BinPath, "mfg")))
                 env["LARP_MFG_UNLOCKER"] = "1";
             else
                 notes.Add("Sem a pasta mfg: o desbloqueio de geração de quadros fica de fora.");

@@ -74,11 +74,26 @@ public sealed class Updater
         return null;
     }
 
+    static string TargetBinDir(string runtimeRoot)
+    {
+        var bin = Path.Combine(runtimeRoot, "bin");
+        if (LaunchProfile.HasEngineExe(bin)) return bin;
+        if (LaunchProfile.HasEngineExe(runtimeRoot)) return runtimeRoot;
+        return bin;
+    }
+
+    static string TargetExe(string runtimeRoot)
+    {
+        var binDir = TargetBinDir(runtimeRoot);
+        return LaunchProfile.ResolveEngineExe(binDir) ?? Path.Combine(binDir, "larp.exe");
+    }
+
     /// <summary>Instala o binário compilado no runtime, guardando o anterior.</summary>
     public bool Install(string runtimeRoot, out string output)
     {
         var from = BuiltExe(SourceDir(runtimeRoot));
-        var to = Path.Combine(runtimeRoot, "bin", "jaylu.exe");
+        var binDir = TargetBinDir(runtimeRoot);
+        var to = TargetExe(runtimeRoot);
         var previous = to + ".anterior";
         output = string.Empty;
 
@@ -90,8 +105,15 @@ public sealed class Updater
 
         try
         {
+            Directory.CreateDirectory(binDir);
             if (File.Exists(to)) File.Copy(to, previous, overwrite: true);
             File.Copy(from, to, overwrite: true);
+            // Se o runtime mantém ambos jaylu.exe e larp.exe lado a lado, atualiza o segundo também.
+            var sibling = Path.Combine(
+                binDir,
+                Path.GetFileName(to).Equals("jaylu.exe", StringComparison.OrdinalIgnoreCase) ? "larp.exe" : "jaylu.exe");
+            if (File.Exists(sibling))
+                File.Copy(from, sibling, overwrite: true);
         }
         catch (IOException e)
         {
@@ -101,7 +123,7 @@ public sealed class Updater
 
         // Os shaders de substituição compilam junto; copiá-los mantém o build coerente.
         var shadersFrom = Path.Combine(SourceDir(runtimeRoot), "target", "shader-replace");
-        var shadersTo = Path.Combine(runtimeRoot, "bin", "shader-replace");
+        var shadersTo = Path.Combine(binDir, "shader-replace");
         if (Directory.Exists(shadersFrom))
         {
             try
@@ -121,7 +143,7 @@ public sealed class Updater
     /// <summary>Volta ao binário anterior.</summary>
     public bool Rollback(string runtimeRoot, out string output)
     {
-        var to = Path.Combine(runtimeRoot, "bin", "jaylu.exe");
+        var to = TargetExe(runtimeRoot);
         var previous = to + ".anterior";
         output = string.Empty;
         if (!File.Exists(previous))

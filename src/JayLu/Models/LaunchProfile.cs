@@ -19,7 +19,7 @@ public sealed class LaunchProfile
     public string Note { get; set; } = string.Empty;
     public DateTime UpdatedUtc { get; set; } = DateTime.UtcNow;
 
-    /// <summary>Pasta que contém <c>bin\\jaylu.exe</c>.</summary>
+    /// <summary>Pasta do motor (com <c>bin\larp.exe</c>, <c>bin\jaylu.exe</c> ou <c>larp.exe</c> na raiz).</summary>
     public string RuntimeRoot { get; set; } = string.Empty;
 
     /// <summary>Pasta que contém <c>game_scarlett_master.exe</c>.</summary>
@@ -62,11 +62,63 @@ public sealed class LaunchProfile
     public bool WriteSettingsIni { get; set; } = true;
     public string ExtraArguments { get; set; } = string.Empty;
 
+    /// <summary>
+    /// Pasta efetiva onde estão o executável do motor (<c>jaylu.exe</c> ou <c>larp.exe</c>),
+    /// <c>shader-replace\</c> e <c>D3D12\</c>. Aceita tanto o layout com subpasta <c>bin\</c>
+    /// quanto uma pasta extraída direto com o executável na raiz (ou a própria pasta <c>bin\</c>).
+    /// </summary>
     [JsonIgnore]
-    public string BinPath => Path.Combine(RuntimeRoot, "bin");
+    public string BinPath
+    {
+        get
+        {
+            if (string.IsNullOrWhiteSpace(RuntimeRoot))
+                return string.Empty;
+            var bin = Path.Combine(RuntimeRoot, "bin");
+            if (HasEngineExe(bin))
+                return bin;
+            if (HasEngineExe(RuntimeRoot))
+                return RuntimeRoot;
+            return bin;
+        }
+    }
 
+    /// <summary>
+    /// Raiz usada para <c>cache\</c> e <c>data\</c>. Se o usuário apontou direto
+    /// para uma subpasta <c>bin\</c>, sobe um nível para não criar <c>bin\cache</c>.
+    /// </summary>
     [JsonIgnore]
-    public string ExePath => Path.Combine(BinPath, "jaylu.exe");
+    public string StorageRoot
+    {
+        get
+        {
+            if (string.IsNullOrWhiteSpace(RuntimeRoot))
+                return string.Empty;
+            var trimmed = RuntimeRoot.TrimEnd(Path.DirectorySeparatorChar, Path.AltDirectorySeparatorChar);
+            if (Path.GetFileName(trimmed).Equals("bin", StringComparison.OrdinalIgnoreCase)
+                && HasEngineExe(trimmed)
+                && Path.GetDirectoryName(trimmed) is { Length: > 0 } parent)
+                return parent;
+            return RuntimeRoot;
+        }
+    }
+
+    /// <summary>Executável do motor em <see cref="BinPath"/> (<c>jaylu.exe</c> ou <c>larp.exe</c>).</summary>
+    [JsonIgnore]
+    public string ExePath => ResolveEngineExe(BinPath) ?? Path.Combine(BinPath, "larp.exe");
+
+    public static bool HasEngineExe(string dir) => ResolveEngineExe(dir) is not null;
+
+    public static string? ResolveEngineExe(string dir)
+    {
+        if (string.IsNullOrWhiteSpace(dir)) return null;
+        foreach (var name in new[] { "jaylu.exe", "larp.exe" })
+        {
+            var path = Path.Combine(dir, name);
+            if (File.Exists(path)) return path;
+        }
+        return null;
+    }
 
     [JsonIgnore]
     public string GameExePath => Path.Combine(GameDir, "game_scarlett_master.exe");
@@ -92,13 +144,13 @@ public sealed class LaunchProfile
         if (string.IsNullOrWhiteSpace(RuntimeRoot))
             list.Add("Nenhuma pasta de runtime escolhida.");
         else if (!File.Exists(ExePath))
-            list.Add($"Falta o arquivo jaylu.exe em {BinPath}.");
+            list.Add($"Falta o executável do motor (larp.exe ou jaylu.exe) em {BinPath} (ou em {RuntimeRoot}).");
         else
         {
             if (!Directory.Exists(Path.Combine(BinPath, "shader-replace")))
-                list.Add("Falta bin/shader-replace no runtime: o motor de compatibilidade não inicia sem ele.");
+                list.Add($"Falta a pasta shader-replace em {BinPath}: o motor de compatibilidade não inicia sem ela.");
             if (!File.Exists(Path.Combine(BinPath, "D3D12", "D3D12Core.dll")))
-                list.Add("Falta bin/D3D12/D3D12Core.dll: sem ele o Windows não deixa criar a placa virtual.");
+                list.Add($"Falta D3D12\\D3D12Core.dll em {BinPath}: sem ele o Windows não deixa criar a placa virtual.");
         }
 
         if (string.IsNullOrWhiteSpace(GameDir))

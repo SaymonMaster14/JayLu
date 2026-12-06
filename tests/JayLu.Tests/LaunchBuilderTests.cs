@@ -229,6 +229,54 @@ public sealed class LaunchBuilderTests : IDisposable
         Assert.Throws<InvalidOperationException>(() => Builder().Build(_profile));
     }
 
+    [Fact]
+    public void Aceita_bin_larp_exe_sem_precisar_renomear_para_jaylu_exe()
+    {
+        var bin = Path.Combine(_root, "bin");
+        File.Delete(Path.Combine(bin, "jaylu.exe"));
+        File.WriteAllText(Path.Combine(bin, "larp.exe"), string.Empty);
+
+        var built = Builder().Build(_profile);
+
+        Assert.Equal(Path.Combine(bin, "larp.exe"), built.Exe);
+        Assert.Equal(bin, built.WorkingDirectory);
+        Assert.Equal(Path.Combine(_root, "cache"), built.Environment["LARP_CACHE_DIR"]);
+    }
+
+    [Fact]
+    public void Aceita_pasta_extraida_da_release_oficial_do_larp_sem_subpasta_bin()
+    {
+        var flat = Path.Combine(_root, "larp-release");
+        Directory.CreateDirectory(Path.Combine(flat, "shader-replace"));
+        Directory.CreateDirectory(Path.Combine(flat, "D3D12"));
+        File.WriteAllText(Path.Combine(flat, "larp.exe"), string.Empty);
+        File.WriteAllText(Path.Combine(flat, "D3D12", "D3D12Core.dll"), string.Empty);
+
+        _profile.RuntimeRoot = flat;
+        var built = Builder().Build(_profile);
+
+        Assert.Equal(Path.Combine(flat, "larp.exe"), built.Exe);
+        Assert.Equal(flat, built.WorkingDirectory);
+        Assert.Equal(Path.Combine(flat, "shader-replace"), built.Environment["LARP_SHADER_REPLACE"]);
+        Assert.Equal(Path.Combine(flat, "cache"), built.Environment["LARP_CACHE_DIR"]);
+    }
+
+    [Fact]
+    public void Apontar_direto_para_a_subpasta_bin_mantem_cache_e_data_na_pasta_pai()
+    {
+        var bin = Path.Combine(_root, "bin");
+        File.Delete(Path.Combine(bin, "jaylu.exe"));
+        File.WriteAllText(Path.Combine(bin, "larp.exe"), string.Empty);
+
+        _profile.RuntimeRoot = bin;
+        var built = Builder().Build(_profile);
+
+        Assert.Equal(Path.Combine(bin, "larp.exe"), built.Exe);
+        Assert.Equal(bin, built.WorkingDirectory);
+        Assert.Equal(Path.Combine(_root, "cache"), built.Environment["LARP_CACHE_DIR"]);
+        Assert.Equal(Path.Combine(_root, "data"), built.Environment["LARP_DATA_DIR"]);
+    }
+
     static int Occurrences(string text, string needle)
     {
         int n = 0, at = 0;

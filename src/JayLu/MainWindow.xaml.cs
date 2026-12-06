@@ -104,7 +104,7 @@ public partial class MainWindow : Window
         {
             var parent = Path.GetDirectoryName(root!);
             if (parent is null) continue;
-            foreach (var name in new[] { "*-run", "game", "engine" })
+            foreach (var name in new[] { "*-run", "larp*", "game", "engine" })
                 foreach (var candidate in Directory.EnumerateDirectories(parent, name))
                     if (HasEngine(candidate))
                         return candidate;
@@ -112,10 +112,10 @@ public partial class MainWindow : Window
         return string.Empty;
     }
 
-    /// <summary>A pasta tem um motor utilizável (bin\jaylu.exe, ou o larp antigo)?</summary>
+    /// <summary>A pasta tem um motor utilizável (larp.exe ou jaylu.exe, em bin\ ou na raiz)?</summary>
     static bool HasEngine(string dir) =>
-        File.Exists(Path.Combine(dir, "bin", "jaylu.exe"))
-        || File.Exists(Path.Combine(dir, "bin", "larp.exe"));
+        LaunchProfile.HasEngineExe(Path.Combine(dir, "bin"))
+        || LaunchProfile.HasEngineExe(dir);
 
     public MainWindow()
     {
@@ -388,7 +388,7 @@ public partial class MainWindow : Window
             v => { p.GameDir = v; Touch(); },
             () => Browse(() => p.GameDir, v => { p.GameDir = v; Touch(); })));
 
-        Detail.Children.Add(Header("Pasta do motor (onde esta o bin\\jaylu.exe)"));
+        Detail.Children.Add(Header("Pasta do motor (onde está o larp.exe ou jaylu.exe)"));
         Detail.Children.Add(PathRow(
             () => p.RuntimeRoot,
             v => { p.RuntimeRoot = v; Touch(); },
@@ -904,10 +904,11 @@ public partial class MainWindow : Window
         Detail.Children.Add(Header("Estado do motor"));
         var state = new StackPanel();
         bool haveRuntime = Directory.Exists(p.BinPath);
-        state.Children.Add(Diagnostic("bin\\\\jaylu.exe", File.Exists(p.ExePath)));
-        state.Children.Add(Diagnostic("bin\\shader-replace", Directory.Exists(Path.Combine(p.BinPath, "shader-replace"))));
-        state.Children.Add(Diagnostic("bin\\D3D12\\D3D12Core.dll", File.Exists(Path.Combine(p.BinPath, "D3D12", "D3D12Core.dll"))));
-        state.Children.Add(Diagnostic("bin\\dlss\\nvngx_dlss.dll", File.Exists(Path.Combine(p.BinPath, "dlss", "nvngx_dlss.dll"))));
+        var exeName = Path.GetFileName(p.ExePath);
+        state.Children.Add(Diagnostic($"motor ({exeName})", File.Exists(p.ExePath)));
+        state.Children.Add(Diagnostic("shader-replace", Directory.Exists(Path.Combine(p.BinPath, "shader-replace"))));
+        state.Children.Add(Diagnostic("D3D12\\D3D12Core.dll", File.Exists(Path.Combine(p.BinPath, "D3D12", "D3D12Core.dll"))));
+        state.Children.Add(Diagnostic("dlss\\nvngx_dlss.dll", File.Exists(Path.Combine(p.BinPath, "dlss", "nvngx_dlss.dll"))));
         state.Children.Add(Diagnostic("pasta do jogo", File.Exists(p.GameExePath)));
         Detail.Children.Add(state);
 

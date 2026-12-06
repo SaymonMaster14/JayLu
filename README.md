@@ -14,7 +14,7 @@ O JayLu é um lançador simples para abrir e configurar jogos de console no PC v
 2. Dê duplo clique em `JayLu.exe`.
 3. Se o Windows avisar que o programa é desconhecido, clique em **Mais informações** → **Executar assim mesmo**.
 4. Na primeira vez, abra a aba **Ajustes** e selecione:
-   - a **pasta do runtime** (onde ficam `bin\`, `cache\` e `data\`);
+   - a **pasta do motor/runtime** (onde ficam `larp.exe` ou `jaylu.exe`, `D3D12\` e `shader-replace\` — pode ser tanto a pasta extraída direto do `.zip` do `larp` quanto uma pasta com subpasta `bin\`);
    - a **pasta do jogo**.
 5. Abra a aba **Meu PC** para ver o perfil recomendado para a sua placa de vídeo e aplicar em um clique.
 6. Volte para **Jogar**, escolha um perfil na lista da esquerda e clique em **Abrir o jogo**.
