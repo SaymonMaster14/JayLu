@@ -1,0 +1,169 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<Window x:Class="JayLu.MainWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:local="clr-namespace:JayLu"
+        Title="JayLu"
+        Width="1120" Height="740" MinWidth="960" MinHeight="640"
+        WindowStartupLocation="CenterScreen"
+        Background="{StaticResource Surface0Brush}"
+        UseLayoutRounding="True" SnapsToDevicePixels="True"
+        TextOptions.TextFormattingMode="Display"
+        FontFamily="{StaticResource UiFont}" FontSize="{StaticResource FontBase}"
+        Foreground="{StaticResource TextPrimaryBrush}">
+
+    <Window.InputBindings>
+        <KeyBinding Gesture="Ctrl+N" Command="{x:Static ApplicationCommands.New}" />
+        <KeyBinding Gesture="Ctrl+S" Command="{x:Static ApplicationCommands.Save}" />
+        <KeyBinding Gesture="F5" Command="{x:Static NavigationCommands.Refresh}" />
+        <KeyBinding Gesture="Ctrl+Enter" Command="{x:Static local:MainWindow.Launch}" />
+        <KeyBinding Gesture="Ctrl+1" Command="{x:Static local:MainWindow.ShowPlay}" />
+        <KeyBinding Gesture="Ctrl+2" Command="{x:Static local:MainWindow.ShowSettings}" />
+        <KeyBinding Gesture="Ctrl+3" Command="{x:Static local:MainWindow.ShowAdvanced}" />
+        <KeyBinding Gesture="Ctrl+4" Command="{x:Static local:MainWindow.ShowHardware}" />
+        <KeyBinding Gesture="Ctrl+5" Command="{x:Static local:MainWindow.ShowUpdate}" />
+        <KeyBinding Gesture="Ctrl+6" Command="{x:Static local:MainWindow.ShowTools}" />
+    </Window.InputBindings>
+
+    <Window.CommandBindings>
+        <CommandBinding Command="{x:Static ApplicationCommands.New}" Executed="NewProfile" />
+        <CommandBinding Command="{x:Static ApplicationCommands.Save}" Executed="SaveProfile" />
+        <CommandBinding Command="{x:Static NavigationCommands.Refresh}" Executed="RefreshStatus" />
+        <CommandBinding Command="{x:Static local:MainWindow.Launch}" Executed="LaunchCommand" />
+        <CommandBinding Command="{x:Static local:MainWindow.ShowPlay}" Executed="PlayCommand" />
+        <CommandBinding Command="{x:Static local:MainWindow.ShowSettings}" Executed="SettingsCommand" />
+        <CommandBinding Command="{x:Static local:MainWindow.ShowAdvanced}" Executed="AdvancedCommand" />
+        <CommandBinding Command="{x:Static local:MainWindow.ShowTools}" Executed="ToolsCommand" />
+        <CommandBinding Command="{x:Static local:MainWindow.ShowHardware}" Executed="HardwareCommand" />
+        <CommandBinding Command="{x:Static local:MainWindow.ShowUpdate}" Executed="UpdateCommand" />
+    </Window.CommandBindings>
+
+    <Grid>
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="*" />
+            <RowDefinition Height="Auto" />
+        </Grid.RowDefinitions>
+
+        <!-- ============ Cabeçalho: identidade e navegação ============ -->
+        <Border Grid.Row="0" Background="{StaticResource Surface0Brush}"
+                BorderBrush="{StaticResource LineBrush}" BorderThickness="0,0,0,1"
+                Padding="24,16,24,0">
+            <StackPanel>
+                <Grid>
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="*" />
+                        <ColumnDefinition Width="Auto" />
+                    </Grid.ColumnDefinitions>
+                    <StackPanel>
+                        <TextBlock Style="{StaticResource Display}" Text="JayLu" />
+                        <TextBlock x:Name="Subtitle" Style="{StaticResource TextMuted}"
+                                   Margin="0,2,0,0" Text="Lançador" />
+                    </StackPanel>
+                    <StackPanel Grid.Column="1" VerticalAlignment="Bottom" Orientation="Horizontal">
+                        <TextBlock x:Name="StatusPill" Style="{StaticResource TextFaint}"
+                                   VerticalAlignment="Center" Margin="0,0,14,12" />
+                    </StackPanel>
+                </Grid>
+
+                <StackPanel Orientation="Horizontal" Margin="0,14,0,0">
+                    <RadioButton x:Name="TabPlay" Style="{StaticResource NavTab}" Content="Jogar"
+                                 GroupName="tabs" IsChecked="True" Checked="TabChanged" />
+                    <RadioButton x:Name="TabSettings" Style="{StaticResource NavTab}" Content="Ajustes"
+                                 GroupName="tabs" Checked="TabChanged" />
+                    <RadioButton x:Name="TabAdvanced" Style="{StaticResource NavTab}" Content="Avançado"
+                                 GroupName="tabs" Checked="TabChanged" />
+                    <RadioButton x:Name="TabHardware" Style="{StaticResource NavTab}" Content="Meu PC"
+                                 GroupName="tabs" Checked="TabChanged" />
+                    <RadioButton x:Name="TabUpdate" Style="{StaticResource NavTab}" Content="Atualização"
+                                 GroupName="tabs" Checked="TabChanged" />
+                    <RadioButton x:Name="TabTools" Style="{StaticResource NavTab}" Content="Problemas"
+                                 GroupName="tabs" Checked="TabChanged" />
+                </StackPanel>
+            </StackPanel>
+        </Border>
+
+        <!-- ============ Corpo: perfis e detalhe ============ -->
+        <Grid Grid.Row="1">
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="252" />
+                <ColumnDefinition Width="*" />
+            </Grid.ColumnDefinitions>
+
+            <Border Grid.Column="0" BorderBrush="{StaticResource LineBrush}" BorderThickness="0,0,1,0"
+                    Padding="16,16,12,16">
+                <Grid>
+                    <Grid.RowDefinitions>
+                        <RowDefinition Height="Auto" />
+                        <RowDefinition Height="*" />
+                        <RowDefinition Height="Auto" />
+                    </Grid.RowDefinitions>
+
+                    <Grid Margin="4,0,4,10">
+                        <TextBlock Style="{StaticResource Label}" Text="Perfis" Margin="0" VerticalAlignment="Center" />
+                        <Button Style="{StaticResource GhostButton}" HorizontalAlignment="Right"
+                                Content="Novo" Click="NewProfileClicked" ToolTip="Criar um perfil (Ctrl+N)" />
+                    </Grid>
+
+                    <ListBox x:Name="Profiles" Grid.Row="1" Style="{StaticResource PlainListBox}"
+                             SelectionChanged="ProfileSelected">
+                        <ListBox.ItemTemplate>
+                            <DataTemplate>
+                                <Grid>
+                                    <Grid.ColumnDefinitions>
+                                        <ColumnDefinition Width="*" />
+                                        <ColumnDefinition Width="Auto" />
+                                    </Grid.ColumnDefinitions>
+                                    <TextBlock Text="{Binding Name}" TextTrimming="CharacterEllipsis"
+                                               Style="{StaticResource Text}" />
+                                    <TextBlock Grid.Column="1" Text="{Binding ConsoleTag}"
+                                               Style="{StaticResource TextFaint}" Margin="8,1,0,0"
+                                               VerticalAlignment="Top" />
+                                </Grid>
+                            </DataTemplate>
+                        </ListBox.ItemTemplate>
+                    </ListBox>
+
+                    <StackPanel Grid.Row="2" Orientation="Horizontal" Margin="4,10,0,0">
+                        <Button x:Name="DuplicateButton" Style="{StaticResource GhostButton}" Content="Duplicar"
+                                Click="DuplicateClicked" />
+                        <Button x:Name="DeleteButton" Style="{StaticResource GhostButton}" Content="Excluir"
+                                Click="DeleteClicked" Margin="2,0,0,0" />
+                    </StackPanel>
+                </Grid>
+            </Border>
+
+            <ScrollViewer Grid.Column="1" x:Name="Body" VerticalScrollBarVisibility="Auto"
+                          Padding="24,18,24,18">
+                <StackPanel x:Name="Detail" MaxWidth="760" HorizontalAlignment="Left" />
+            </ScrollViewer>
+        </Grid>
+
+        <!-- ============ Rodapé: ação primária ============ -->
+        <Border Grid.Row="2" Background="{StaticResource Surface1Brush}"
+                BorderBrush="{StaticResource LineBrush}" BorderThickness="0,1,0,0" Padding="24,14">
+            <Grid>
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="*" />
+                    <ColumnDefinition Width="Auto" />
+                    <ColumnDefinition Width="Auto" />
+                </Grid.ColumnDefinitions>
+
+                <StackPanel VerticalAlignment="Center">
+                    <TextBlock x:Name="RunTitle" Style="{StaticResource Text}" FontWeight="SemiBold" Text="—" />
+                    <TextBlock x:Name="RunProblems" Style="{StaticResource TextFaint}" Margin="0,2,0,0" />
+                    <ProgressBar x:Name="RunProgress" Style="{StaticResource Progress}" Margin="0,7,0,0"
+                                 Visibility="Collapsed" Maximum="1" />
+                </StackPanel>
+
+                <Button x:Name="StopButton" Grid.Column="1" Style="{StaticResource SecondaryButton}"
+                        Content="Interromper" Click="StopClicked" Visibility="Collapsed" Margin="0,0,8,0"
+                        VerticalAlignment="Center" MinHeight="40" Padding="16,10" />
+
+                <Button x:Name="LaunchButton" Grid.Column="2" Style="{StaticResource PrimaryButton}"
+                        Content="Abrir o jogo" Click="LaunchClicked" VerticalAlignment="Center"
+                        ToolTip="Abrir o jogo com o perfil selecionado (Ctrl+Enter)" />
+            </Grid>
+        </Border>
+    </Grid>
+</Window>

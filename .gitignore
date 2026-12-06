@@ -1,0 +1,11 @@
+bin/
+obj/
+*.user
+.vs/
+publish/
+publish*/
+profiles/
+jaylu.json
+shot.ps1
+ui-*.png
+*.zip
